@@ -1,0 +1,177 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>iOS Liquid Glass Camera</title>
+  <link rel="stylesheet" href="style.css" />
+</head>
+<body>
+  <div class="ios-camera">
+    <!-- Floating Glass Top Bar -->
+    <div class="glass-top-cluster">
+      <div class="glass-bubble-bar">
+        <button class="bubble-icon" id="btnFlash" title="Flash">⚡</button>
+        <button class="bubble-icon active" id="btnLive" title="Live Photo HD">◎</button>
+        <button class="bubble-icon" id="btnChevron" title="Kontrol Lanjutan">⌃</button>
+        <button class="bubble-icon active" id="btnActionStabilizer" title="Action Mode Stabilizer">🏃‍♂️</button>
+        <button class="bubble-icon text-pill" id="btnRatio" title="Aspek Rasio">4:3</button>
+      </div>
+    </div>
+
+    <!-- Floating Status Air Bubbles -->
+    <div class="status-bubbles">
+      <div class="air-badge live-badge" id="livePill">LIVE</div>
+      <div class="air-badge rec-badge" id="recPill"><span class="rec-dot"></span> <span id="recTimer">00:00</span></div>
+      <div class="air-badge action-badge active" id="actionPill">ACTION EIS</div>
+      <div class="air-badge night-badge" id="nightPill">🌙 2.0s</div>
+    </div>
+
+    <!-- Viewfinder dengan Efek Blur Transisi Mode -->
+    <div class="viewfinder" id="viewfinder">
+      <video id="cameraFeed" autoplay playsinline muted></video>
+      <canvas id="renderCanvas" style="display: none;"></canvas>
+
+      <!-- Mode Switch Blur Veil (Animasi halus saat ganti mode) -->
+      <div class="mode-transition-veil" id="modeVeil">
+        <span id="modeVeilLabel">FOTO</span>
+      </div>
+
+      <!-- Focus Reticle Kotak Kuning iOS -->
+      <div class="ios-focus-box" id="focusBox">
+        <div class="sun-slider">☀️</div>
+      </div>
+
+      <!-- Grid Rule of Thirds -->
+      <div class="ios-grid" id="iosGrid"></div>
+
+      <!-- Cinematic Letterbox -->
+      <div class="cinematic-frame" id="cinematicFrame">
+        <div class="c-bar top"></div>
+        <div class="c-bar bottom"></div>
+      </div>
+
+      <!-- Shutter Blackout Effect -->
+      <div class="shutter-flash" id="shutterFlash"></div>
+
+      <!-- Liquid Glass Zoom Air Bubble -->
+      <div class="ios-zoom-wrapper" id="zoomWrapper">
+        <div class="glass-zoom-pills" id="zoomPillsContainer">
+          <div class="zoom-active-bubble" id="zoomActiveBubble"></div>
+          <button class="z-pill" data-idx="0" data-zoom="0.5">0.5</button>
+          <button class="z-pill active" data-idx="1" data-zoom="1">1x</button>
+          <button class="z-pill" data-idx="2" data-zoom="2">2</button>
+          <button class="z-pill" data-idx="3" data-zoom="5">5</button>
+        </div>
+        <div class="glass-zoom-dial" id="zoomDial">
+          <span id="zoomReadout">1.0×</span>
+          <input type="range" id="zoomSlider" min="0.5" max="5" step="0.02" value="1" />
+        </div>
+      </div>
+    </div>
+
+    <!-- Liquid Glass Drawer (Styles, Pro, Tools) -->
+    <div class="glass-drawer" id="iosDrawer">
+      <div class="drawer-tabs">
+        <button class="d-tab active" data-tab="filters">Styles & Filter</button>
+        <button class="d-tab" data-tab="pro">Pro Controls</button>
+        <button class="d-tab" data-tab="tools">Tools</button>
+      </div>
+
+      <div class="drawer-content active" id="tab-filters">
+        <div class="filter-strip">
+          <button class="style-chip active" data-filter="standard">Standard</button>
+          <button class="style-chip" data-filter="rich">Rich Contrast</button>
+          <button class="style-chip" data-filter="vibrant">Vibrant HD</button>
+          <button class="style-chip" data-filter="warm">Warm</button>
+          <button class="style-chip" data-filter="cool">Cool</button>
+          <button class="style-chip" data-filter="cinematic">Teal Cinema</button>
+          <button class="style-chip" data-filter="dramatic">Dramatic</button>
+          <button class="style-chip" data-filter="mono">Mono</button>
+          <button class="style-chip" data-filter="noir">Noir</button>
+        </div>
+      </div>
+
+      <div class="drawer-content" id="tab-pro">
+        <div class="pro-grid">
+          <div class="pro-item">
+            <span>EV <b id="lblEv">0.0</b></span>
+            <input type="range" id="inEv" min="-2" max="2" step="0.1" value="0" />
+          </div>
+          <div class="pro-item">
+            <span>ISO <b id="lblIso">400</b></span>
+            <input type="range" id="inIso" min="100" max="3200" step="100" value="400" />
+          </div>
+          <div class="pro-item">
+            <span>WB <b id="lblWb">5500K</b></span>
+            <input type="range" id="inWb" min="2800" max="7500" step="200" value="5500" />
+          </div>
+          <div class="pro-item">
+            <span>SHUTTER <b id="lblShutter">1/60</b></span>
+            <input type="range" id="inShutter" min="1" max="100" step="1" value="60" />
+          </div>
+        </div>
+      </div>
+
+      <div class="drawer-content" id="tab-tools">
+        <div class="tools-row">
+          <button class="tool-btn" id="btnToggleGrid">⊞ Grid</button>
+          <button class="tool-btn active" id="btnToggleHdr">HDR Smart</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- Bottom Dock dengan Sliding Glass Bubble Mode Wheel -->
+    <div class="ios-bottom-dock">
+      <div class="glass-mode-track" id="modeTrack">
+        <div class="mode-sliding-bubble" id="modeSlidingBubble"></div>
+        <button class="m-item" data-index="0" data-mode="cinematic">SINEMATIK</button>
+        <button class="m-item" data-index="1" data-mode="video">VIDEO</button>
+        <button class="m-item active" data-index="2" data-mode="photo">FOTO</button>
+        <button class="m-item" data-index="3" data-mode="night">MALAM</button>
+        <button class="m-item" data-index="4" data-mode="pro">PRO</button>
+      </div>
+
+      <div class="ios-shutter-bar">
+        <!-- Thumbnail Galeri Glass Frame -->
+        <div class="glass-gallery-btn" id="galleryBtn" title="Lihat Hasil / Tekan Tahan Live Photo">
+          <img id="thumbImg" src="" alt="" />
+          <span class="mini-live-badge" id="miniLiveBadge">LIVE</span>
+        </div>
+
+        <!-- Tombol Shutter Glass Halo iOS -->
+        <button class="ios-shutter" id="shutterBtn">
+          <div class="shutter-core"></div>
+        </button>
+
+        <!-- Tombol Flip Kamera Glass Bubble -->
+        <button class="glass-flip-btn" id="btnFlip">
+          <svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2.1">
+            <path d="M20 11A8.1 8.1 0 0 0 4.5 9M4 5v4h4"/>
+            <path d="M4 13a8.1 8.1 0 0 0 15.5 2m.5 4v-4h-4"/>
+          </svg>
+        </button>
+      </div>
+    </div>
+
+    <!-- Modal Preview Live Photo HD -->
+    <div class="live-modal" id="liveModal">
+      <div class="modal-header">
+        <span class="modal-live-tag" id="modalLiveTag">◎ LIVE HD</span>
+        <button class="modal-close" id="closeModal">Selesai</button>
+      </div>
+      <div class="modal-media-box" id="modalMediaBox">
+        <img id="modalPhoto" src="" alt="Hasil Foto" />
+        <video id="modalLiveVideo" loop playsinline muted></video>
+      </div>
+      <p class="modal-hint" id="modalHint">Tekan & tahan foto untuk memutar gerakan Live Photo HD</p>
+      <div class="modal-actions">
+        <button class="dl-btn" id="btnDownloadPhoto">Simpan Foto HD</button>
+        <button class="dl-btn secondary" id="btnDownloadLive">Simpan Video Live</button>
+      </div>
+    </div>
+  </div>
+
+  <script src="app.js"></script>
+</body>
+</html>

@@ -1,0 +1,7 @@
+<?xml version='1.0' encoding='utf-8'?>
+<resources>
+    <string name="app_name">iOS Camera</string>
+    <string name="title_activity_main">iOS Camera</string>
+    <string name="package_name">com.vanncam.iosliquid</string>
+    <string name="custom_url_scheme">com.vanncam.iosliquid</string>
+</resources>

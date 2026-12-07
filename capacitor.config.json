@@ -1,0 +1,11 @@
+{
+  "appId": "com.vanncam.iosliquid",
+  "appName": "iOS Camera",
+  "webDir": "www",
+  "bundledWebRuntime": false,
+  "android": {
+    "allowMixedContent": true,
+    "captureInput": true,
+    "webContentsDebuggingEnabled": false
+  }
+}

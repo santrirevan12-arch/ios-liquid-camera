@@ -1,0 +1,17 @@
+{
+  "name": "vanncam-ios-liquid",
+  "version": "1.0.0",
+  "description": "iOS Liquid Glass Camera with Live Photo HD & Action Stabilizer",
+  "main": "www/app.js",
+  "scripts": {
+    "sync": "npx cap sync android",
+    "build:apk": "npx cap sync android && cd android && gradlew.bat assembleDebug"
+  },
+  "dependencies": {
+    "@capacitor/android": "^6.1.2",
+    "@capacitor/core": "^6.1.2"
+  },
+  "devDependencies": {
+    "@capacitor/cli": "^6.1.2"
+  }
+}
