@@ -25,7 +25,8 @@ jobs:
 
       - name: Install Dependencies & Generate Android
         run: |
-          npm install
+          npm install @capacitor/core @capacitor/cli @capacitor/android
+          rm -rf android
           npx cap add android
           npx cap sync android
 
